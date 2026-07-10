@@ -64,9 +64,42 @@ export const getMonthName = (date) => {
   return date.toLocaleString("default", { month: "long" });
 };
 
-const parseExpenseDate = (dateString) => {
+/** Parse expense date strings (ISO, DD-MM-YYYY, DD/MM/YYYY) in local time. */
+export const parseExpenseDate = (dateString) => {
   if (!dateString) return null;
-  const d = new Date(dateString);
+  const s = String(dateString).trim();
+
+  const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) {
+    const year = Number(iso[1]);
+    const month = Number(iso[2]) - 1;
+    const day = Number(iso[3]);
+    const d = new Date(year, month, day);
+    if (
+      d.getFullYear() === year &&
+      d.getMonth() === month &&
+      d.getDate() === day
+    ) {
+      return d;
+    }
+  }
+
+  const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+  if (dmy) {
+    const day = Number(dmy[1]);
+    const month = Number(dmy[2]) - 1;
+    const year = Number(dmy[3]);
+    const d = new Date(year, month, day);
+    if (
+      d.getFullYear() === year &&
+      d.getMonth() === month &&
+      d.getDate() === day
+    ) {
+      return d;
+    }
+  }
+
+  const d = new Date(s);
   return Number.isNaN(d.getTime()) ? null : d;
 };
 

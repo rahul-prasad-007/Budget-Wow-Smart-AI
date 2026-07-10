@@ -1,38 +1,52 @@
 import { settingsApi } from "../api/client";
+import { parseExpenseDate } from "./expenses";
 
-export const getDailyExpenses = (expenses, date = new Date()) => {
-  const dateStr = date.toISOString().split("T")[0];
-  return expenses
-    .filter((expense) => expense.date === dateStr)
-    .reduce((sum, expense) => sum + expense.amount, 0);
+/**
+ * Date used for budget limit buckets.
+ * Dashboard uses createdAt (when logged) so receipt dates don't skip the current month.
+ * Form validation uses transaction date (expense.date) by default.
+ */
+export const getExpenseBudgetDate = (expense, { useCreatedAt = false } = {}) => {
+  if (useCreatedAt && expense.createdAt) {
+    const created = new Date(expense.createdAt);
+    if (!Number.isNaN(created.getTime())) return created;
+  }
+  return parseExpenseDate(expense.date);
 };
 
-export const getMonthlyExpenses = (expenses, date = new Date()) => {
-  const year = date.getFullYear();
-  const month = date.getMonth();
+const isSameDay = (a, b) =>
+  a.getFullYear() === b.getFullYear() &&
+  a.getMonth() === b.getMonth() &&
+  a.getDate() === b.getDate();
 
+const isSameMonth = (a, b) =>
+  a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
+
+const isSameYear = (a, b) => a.getFullYear() === b.getFullYear();
+
+export const getDailyExpenses = (expenses, date = new Date(), options = {}) => {
   return expenses
     .filter((expense) => {
-      if (!expense.date) return false;
-      const expenseDate = new Date(expense.date);
-      if (isNaN(expenseDate.getTime())) return false;
-      return (
-        expenseDate.getFullYear() === year &&
-        expenseDate.getMonth() === month
-      );
+      const expenseDate = getExpenseBudgetDate(expense, options);
+      return expenseDate && isSameDay(expenseDate, date);
     })
     .reduce((sum, expense) => sum + (expense.amount || 0), 0);
 };
 
-export const getYearlyExpenses = (expenses, date = new Date()) => {
-  const year = date.getFullYear();
-
+export const getMonthlyExpenses = (expenses, date = new Date(), options = {}) => {
   return expenses
     .filter((expense) => {
-      if (!expense.date) return false;
-      const expenseDate = new Date(expense.date);
-      if (isNaN(expenseDate.getTime())) return false;
-      return expenseDate.getFullYear() === year;
+      const expenseDate = getExpenseBudgetDate(expense, options);
+      return expenseDate && isSameMonth(expenseDate, date);
+    })
+    .reduce((sum, expense) => sum + (expense.amount || 0), 0);
+};
+
+export const getYearlyExpenses = (expenses, date = new Date(), options = {}) => {
+  return expenses
+    .filter((expense) => {
+      const expenseDate = getExpenseBudgetDate(expense, options);
+      return expenseDate && isSameYear(expenseDate, date);
     })
     .reduce((sum, expense) => sum + (expense.amount || 0), 0);
 };

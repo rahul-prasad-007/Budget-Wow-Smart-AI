@@ -57,12 +57,14 @@ const ExpenseSummary = () => {
     }
   };
 
+  const budgetPeriodOptions = { useCreatedAt: true };
+
   const checkWarnings = () => {
     const newWarnings = [];
     const today = new Date();
 
     if (limits.daily !== null && limits.daily !== undefined && limits.daily > 0) {
-      const dailyExpenses = getDailyExpenses(expenses, today);
+      const dailyExpenses = getDailyExpenses(expenses, today, budgetPeriodOptions);
       const dailyCheck = checkLimitExceeded(dailyExpenses, limits.daily);
       if (dailyCheck.exceeded) {
         newWarnings.push({
@@ -75,7 +77,7 @@ const ExpenseSummary = () => {
     }
 
     if (limits.monthly !== null && limits.monthly !== undefined && limits.monthly > 0) {
-      const monthlyExpenses = getMonthlyExpenses(expenses, today);
+      const monthlyExpenses = getMonthlyExpenses(expenses, today, budgetPeriodOptions);
       const monthlyCheck = checkLimitExceeded(monthlyExpenses, limits.monthly);
       if (monthlyCheck.exceeded) {
         newWarnings.push({
@@ -88,7 +90,7 @@ const ExpenseSummary = () => {
     }
 
     if (limits.yearly !== null && limits.yearly !== undefined && limits.yearly > 0) {
-      const yearlyExpenses = getYearlyExpenses(expenses, today);
+      const yearlyExpenses = getYearlyExpenses(expenses, today, budgetPeriodOptions);
       const yearlyCheck = checkLimitExceeded(yearlyExpenses, limits.yearly);
       if (yearlyCheck.exceeded) {
         newWarnings.push({
@@ -118,9 +120,16 @@ const ExpenseSummary = () => {
   });
 
   const today = new Date();
-  const dailyExpenses = limits.daily ? getDailyExpenses(expenses, today) : 0;
-  const monthlyExpenses = limits.monthly ? getMonthlyExpenses(expenses, today) : 0;
-  const yearlyExpenses = limits.yearly ? getYearlyExpenses(expenses, today) : 0;
+  const periodLabel = today.toLocaleString("default", { month: "long", year: "numeric" });
+  const dailyExpenses = limits.daily
+    ? getDailyExpenses(expenses, today, budgetPeriodOptions)
+    : 0;
+  const monthlyExpenses = limits.monthly
+    ? getMonthlyExpenses(expenses, today, budgetPeriodOptions)
+    : 0;
+  const yearlyExpenses = limits.yearly
+    ? getYearlyExpenses(expenses, today, budgetPeriodOptions)
+    : 0;
 
   return (
     <div className="space-y-4">
@@ -167,7 +176,12 @@ const ExpenseSummary = () => {
           {limits.monthly && (
             <div className="dash-budget-card dash-budget-card--purple">
               <div className="flex justify-between items-center mb-2">
-                <span className="text-xs sm:text-sm font-medium text-purple-700">Monthly Budget</span>
+                <span className="text-xs sm:text-sm font-medium text-purple-700">
+                  Monthly Budget
+                  <span className="block text-[10px] font-normal text-purple-500/90 mt-0.5">
+                    Logged in {periodLabel}
+                  </span>
+                </span>
                 <span className={`text-xs sm:text-sm font-bold ${monthlyExpenses > limits.monthly ? 'text-red-600' : 'text-purple-600'}`}>
                   {Math.round((monthlyExpenses / limits.monthly) * 100)}%
                 </span>
@@ -214,7 +228,7 @@ const ExpenseSummary = () => {
             <Wallet size={26} strokeWidth={2.25} />
           </div>
           <div className="dash-stat-content min-w-0">
-            <p className="dash-stat-label">Total Expenses</p>
+            <p className="dash-stat-label">Total Expenses (All Time)</p>
             <p className="dash-stat-value">{formatCurrency(totalExpenses)}</p>
           </div>
         </article>
