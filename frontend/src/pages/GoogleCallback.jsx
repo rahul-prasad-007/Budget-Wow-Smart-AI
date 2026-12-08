@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { authApi, setToken } from "../api/client";
@@ -6,29 +6,42 @@ import { useAuth } from "../context/AuthContext";
 import AnimatedBackground from "../components/ui/AnimatedBackground";
 
 const CALLBACK_LOCK_KEY = "google_callback_lock";
+const PENDING_TOKEN_KEY = "google_callback_token_pending";
+
+const readTokenFromHash = () => {
+  const hash = window.location.hash.replace(/^#/, "");
+  return new URLSearchParams(hash).get("token");
+};
 
 const GoogleCallback = () => {
   const navigate = useNavigate();
   const { loginWithToken } = useAuth();
-  const startedRef = useRef(false);
 
   useEffect(() => {
-    if (startedRef.current) return;
-    startedRef.current = true;
-
     const completeGoogleLogin = async () => {
-      const hash = window.location.hash.replace(/^#/, "");
-      const params = new URLSearchParams(hash);
-      const token = params.get("token");
+      const hashToken = readTokenFromHash();
+
+      if (hashToken) {
+        sessionStorage.setItem(PENDING_TOKEN_KEY, hashToken);
+      }
 
       window.history.replaceState(null, "", window.location.pathname);
 
+      const token =
+        hashToken || sessionStorage.getItem(PENDING_TOKEN_KEY);
+
       if (!token) {
+        const lockedToken = sessionStorage.getItem(CALLBACK_LOCK_KEY);
+        if (lockedToken) {
+          navigate("/dashboard", { replace: true });
+          return;
+        }
         navigate("/auth", { replace: true });
         return;
       }
 
       if (sessionStorage.getItem(CALLBACK_LOCK_KEY) === token) {
+        sessionStorage.removeItem(PENDING_TOKEN_KEY);
         navigate("/dashboard", { replace: true });
         return;
       }
@@ -39,11 +52,13 @@ const GoogleCallback = () => {
         setToken(token);
         const { user } = await authApi.me();
         loginWithToken(token, user);
+        sessionStorage.removeItem(PENDING_TOKEN_KEY);
         toast.success("Login successful!");
         navigate("/dashboard", { replace: true });
       } catch {
         setToken(null);
         sessionStorage.removeItem(CALLBACK_LOCK_KEY);
+        sessionStorage.removeItem(PENDING_TOKEN_KEY);
         toast.error("Google sign-in failed. Please try again.");
         navigate("/auth", { replace: true });
       }

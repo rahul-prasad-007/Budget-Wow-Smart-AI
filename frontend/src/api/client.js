@@ -21,15 +21,32 @@ const request = async (endpoint, options = {}) => {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(`${API_BASE}${endpoint}`, {
-    ...options,
-    headers,
-  });
+  let response;
+  try {
+    response = await fetch(`${API_BASE}${endpoint}`, {
+      ...options,
+      headers,
+    });
+  } catch {
+    const error = new Error(
+      "Cannot reach the API server. Start the backend locally or check VITE_API_URL in production."
+    );
+    error.status = 0;
+    throw error;
+  }
 
-  const data = await response.json().catch(() => ({}));
+  const contentType = response.headers.get("content-type") || "";
+  const data = contentType.includes("application/json")
+    ? await response.json().catch(() => ({}))
+    : {};
 
   if (!response.ok) {
-    const error = new Error(data.message || "Request failed");
+    const error = new Error(
+      data.message ||
+        (response.status === 503
+          ? "Server is temporarily unavailable."
+          : "Request failed")
+    );
     error.status = response.status;
     throw error;
   }

@@ -35,6 +35,12 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     const initAuth = async () => {
+      // GoogleCallback owns the OAuth token from the URL hash; avoid racing session restore.
+      if (window.location.pathname === "/auth/google/callback") {
+        setLoading(false);
+        return;
+      }
+
       const token = localStorage.getItem("token");
       if (!token) {
         cacheUser(null);

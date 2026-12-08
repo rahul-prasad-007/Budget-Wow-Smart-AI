@@ -23,6 +23,7 @@ const Auth = () => {
   const { loginWithToken } = useAuth();
 
   const [isLogin, setIsLogin] = useState(mode !== "signup");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -123,19 +124,23 @@ const Auth = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
 
     if (isLogin) {
       if (!formData.email || !formData.password) {
         toast.error("Please fill in all fields");
         return;
       }
+      setIsSubmitting(true);
       try {
         const { token, user } = await authApi.login(formData.email, formData.password);
         loginWithToken(token, user);
         toast.success("Login successful!");
-        setTimeout(() => navigate("/dashboard"), 1000);
+        navigate("/dashboard", { replace: true });
       } catch (error) {
         toast.error(error.message || "Failed to login. Please try again.");
+      } finally {
+        setIsSubmitting(false);
       }
     } else {
       if (!formData.name || !formData.email || !formData.password) {
@@ -150,13 +155,20 @@ const Auth = () => {
         toast.error("Password must be at least 6 characters");
         return;
       }
+      setIsSubmitting(true);
       try {
-        const { token, user } = await authApi.register(formData.name, formData.email, formData.password);
+        const { token, user } = await authApi.register(
+          formData.name,
+          formData.email,
+          formData.password
+        );
         loginWithToken(token, user);
         toast.success("Account created successfully!");
-        setTimeout(() => navigate("/dashboard"), 1000);
+        navigate("/dashboard", { replace: true });
       } catch (error) {
         toast.error(error.message || "Failed to create account. Please try again.");
+      } finally {
+        setIsSubmitting(false);
       }
     }
   };
@@ -393,14 +405,20 @@ const Auth = () => {
                     <input type="checkbox" id="auth-remember" className="auth-remember-check" defaultChecked />
                     Remember me
                   </label>
-                  <a href="#" className="auth-forgot-link">
+                  <button
+                    type="button"
+                    className="auth-forgot-link"
+                    onClick={() =>
+                      toast("Password reset is not available yet. Contact support if you need help.")
+                    }
+                  >
                     Forgot password?
-                  </a>
+                  </button>
                 </div>
               )}
 
-              <button type="submit" className="auth-submit-btn">
-                {isLogin ? "Sign In" : "Sign Up"}
+              <button type="submit" className="auth-submit-btn" disabled={isSubmitting}>
+                {isSubmitting ? "Please wait…" : isLogin ? "Sign In" : "Sign Up"}
               </button>
             </form>
 

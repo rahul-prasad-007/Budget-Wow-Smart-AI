@@ -1692,7 +1692,8 @@ html:has(.landing-page)::-webkit-scrollbar-thumb:hover {
   align-items: center;
   justify-content: center;
   padding: 1.5rem 1rem 2rem;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   background: linear-gradient(145deg, #eef2ff 0%, #f8fafc 40%, #fdf2f8 70%, #ecfeff 100%);
 }
 
@@ -2379,6 +2380,11 @@ html:has(.landing-page)::-webkit-scrollbar-thumb:hover {
   font-size: 0.75rem;
   font-weight: 500;
   color: #6366f1;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
 }
 
 .auth-forgot-link:hover {
@@ -2406,6 +2412,13 @@ html:has(.landing-page)::-webkit-scrollbar-thumb:hover {
   transform: translateY(-3px) scale(1.02);
   box-shadow: 0 12px 32px rgba(99, 102, 241, 0.45);
   background-position: right center;
+}
+
+.auth-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 .auth-legal-text {

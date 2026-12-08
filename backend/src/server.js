@@ -1,8 +1,6 @@
+import "./loadEnv.js";
 import express from "express";
 import cors from "cors";
-import dotenv from "dotenv";
-import path from "path";
-import { fileURLToPath } from "url";
 import connectDB, { isDbConnected } from "../../database/connection.js";
 import { isGoogleConfigured } from "./config/google.js";
 import authRoutes from "./routes/authRoutes.js";
@@ -12,23 +10,21 @@ import feedbackRoutes from "./routes/feedbackRoutes.js";
 import receiptRoutes from "./routes/receiptRoutes.js";
 import insightsRoutes from "./routes/insightsRoutes.js";
 import { handleUploadError } from "./middleware/upload.js";
-import { getClientUrl, normalizeBaseUrl } from "./utils/url.js";
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-dotenv.config({ path: path.resolve(__dirname, "../.env") });
+import { getAllowedClientOrigins, normalizeBaseUrl } from "./utils/url.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-const allowedClientOrigin = getClientUrl();
+const allowedClientOrigins = getAllowedClientOrigins();
+const defaultClientOrigin = [...allowedClientOrigins][0];
 
 app.use(
   cors({
     origin: (origin, callback) => {
       if (!origin) {
-        return callback(null, allowedClientOrigin);
+        return callback(null, defaultClientOrigin);
       }
-      if (normalizeBaseUrl(origin) === allowedClientOrigin) {
+      if (allowedClientOrigins.has(normalizeBaseUrl(origin))) {
         return callback(null, origin);
       }
       callback(null, false);
@@ -67,6 +63,13 @@ app.use((err, _req, res, _next) => {
 
 const startServer = async () => {
   try {
+    if (!process.env.JWT_SECRET?.trim()) {
+      console.error(
+        "JWT_SECRET is required in backend/.env (or Render environment variables)."
+      );
+      process.exit(1);
+    }
+
     await connectDB();
     app.listen(PORT, "0.0.0.0", () => {
       console.log(`Server running on port ${PORT}`);

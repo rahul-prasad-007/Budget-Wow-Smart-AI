@@ -10,7 +10,6 @@ import {
 import { getClientUrl } from "../utils/url.js";
 
 const router = express.Router();
-const clientUrl = getClientUrl();
 
 const sendAuthResponse = (res, user, status = 200) => {
   const token = signToken(user._id);
@@ -50,6 +49,7 @@ router.get("/google", (_req, res) => {
 });
 
 router.get("/google/callback", async (req, res) => {
+  const clientUrl = getClientUrl();
   const { code, error } = req.query;
 
   if (error || !code) {
