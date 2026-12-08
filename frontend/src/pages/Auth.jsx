@@ -281,10 +281,18 @@ const Auth = () => {
               <button
                 type="button"
                 onClick={handleGoogleSignIn}
-                disabled={oauthStatus.loading}
+                disabled={oauthStatus.loading || !oauthStatus.google}
                 className="auth-google-btn"
                 aria-label="Continue with Google"
-                title={oauthStatus.google ? "Continue with Google" : "Google sign-in unavailable"}
+                title={
+                  oauthStatus.loading
+                    ? "Checking Google sign-in..."
+                    : oauthStatus.google
+                      ? "Continue with Google"
+                      : oauthStatus.backendReachable
+                        ? "Google OAuth is not configured on the server"
+                        : "Backend API is not reachable"
+                }
               >
                 <span className="auth-google-btn-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24">

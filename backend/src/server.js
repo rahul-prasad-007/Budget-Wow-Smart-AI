@@ -61,45 +61,58 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ message: "Internal server error" });
 });
 
-const startServer = async () => {
-  try {
-    if (!process.env.JWT_SECRET?.trim()) {
-      console.error(
-        "JWT_SECRET is required in backend/.env (or Render environment variables)."
-      );
-      process.exit(1);
-    }
+const connectDatabaseWithRetry = async (attempt = 1) => {
+  const maxAttempts = 12;
 
+  try {
     await connectDB();
-    app.listen(PORT, "0.0.0.0", () => {
-      console.log(`Server running on port ${PORT}`);
-      if (process.env.NODE_ENV === "production") {
-        if (!process.env.CLIENT_URL || process.env.CLIENT_URL.includes("localhost")) {
-          console.warn(
-            "CLIENT_URL should be your production frontend URL (e.g. https://your-app.netlify.app) for CORS and OAuth redirects."
-          );
-        }
-        if (!process.env.API_URL) {
-          console.warn(
-            "API_URL should be your Render service URL (e.g. https://budgetwow-api.onrender.com) for Google OAuth callbacks."
-          );
-        }
-        if (!process.env.JWT_SECRET) {
-          console.warn("JWT_SECRET is required in production.");
-        }
-      }
-      if (!isGoogleConfigured()) {
-        console.warn(
-          "Google OAuth is NOT configured. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to backend/.env — see GOOGLE_AUTH_SETUP.md"
-        );
-      } else {
-        console.log("Google OAuth is configured");
-      }
-    });
   } catch (error) {
-    console.error("Failed to start server:", error);
+    console.error(
+      `MongoDB connection failed (attempt ${attempt}/${maxAttempts}):`,
+      error.message
+    );
+    if (attempt < maxAttempts) {
+      setTimeout(() => connectDatabaseWithRetry(attempt + 1), 5000);
+    } else {
+      console.error(
+        "Could not connect to MongoDB. Fix MONGODB_URI in backend/.env — login/signup will fail until the database is reachable."
+      );
+    }
+  }
+};
+
+const startServer = async () => {
+  if (!process.env.JWT_SECRET?.trim()) {
+    console.error(
+      "JWT_SECRET is required in backend/.env (or Render environment variables)."
+    );
     process.exit(1);
   }
+
+  app.listen(PORT, "0.0.0.0", () => {
+    console.log(`Server running on port ${PORT}`);
+    if (process.env.NODE_ENV === "production") {
+      if (!process.env.CLIENT_URL || process.env.CLIENT_URL.includes("localhost")) {
+        console.warn(
+          "CLIENT_URL should be your production frontend URL (e.g. https://your-app.netlify.app) for CORS and OAuth redirects."
+        );
+      }
+      if (!process.env.API_URL) {
+        console.warn(
+          "API_URL should be your Render service URL (e.g. https://budgetwow-api.onrender.com) for Google OAuth callbacks."
+        );
+      }
+    }
+    if (!isGoogleConfigured()) {
+      console.warn(
+        "Google OAuth is NOT configured. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to backend/.env — see GOOGLE_AUTH_SETUP.md"
+      );
+    } else {
+      console.log("Google OAuth is configured");
+    }
+  });
+
+  connectDatabaseWithRetry();
 };
 
 startServer();
