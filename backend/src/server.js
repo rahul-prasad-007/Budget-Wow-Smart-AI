@@ -34,9 +34,17 @@ app.use(
 );
 app.use(express.json());
 
+app.get("/", (_req, res) => {
+  res.json({
+    service: "BudgetWow Smart AI API",
+    health: "/api/health",
+  });
+});
+
+/** Always 200 when the process is up — Render health checks must not fail while MongoDB is connecting. */
 app.get("/api/health", (_req, res) => {
   const dbConnected = isDbConnected();
-  res.status(dbConnected ? 200 : 503).json({
+  res.status(200).json({
     status: dbConnected ? "ok" : "degraded",
     database: dbConnected ? "connected" : "disconnected",
     message: "BudgetWow Smart AI API is running",

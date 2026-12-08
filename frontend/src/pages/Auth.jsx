@@ -49,7 +49,9 @@ const Auth = () => {
     let cancelled = false;
 
     const loadOAuthStatus = async () => {
-      const maxAttempts = 4;
+      const isProd = import.meta.env.PROD;
+      const maxAttempts = isProd ? 25 : 4;
+      const baseDelayMs = isProd ? 2500 : 700;
 
       for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
         try {
@@ -65,7 +67,8 @@ const Auth = () => {
           return;
         } catch {
           if (attempt < maxAttempts - 1) {
-            await new Promise((resolve) => setTimeout(resolve, 700));
+            const delay = Math.min(baseDelayMs * (attempt + 1), isProd ? 8000 : 2000);
+            await new Promise((resolve) => setTimeout(resolve, delay));
           }
         }
       }
@@ -309,7 +312,11 @@ const Auth = () => {
             </div>
 
             {oauthStatus.loading && (
-              <p className="auth-oauth-notice auth-oauth-notice--info">Checking sign-in options...</p>
+              <p className="auth-oauth-notice auth-oauth-notice--info">
+                {import.meta.env.PROD
+                  ? "Waking API server on Render (can take up to a minute)..."
+                  : "Checking sign-in options..."}
+              </p>
             )}
 
             {!oauthStatus.loading && !oauthStatus.backendReachable && (

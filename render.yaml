@@ -1,11 +1,12 @@
 services:
   - type: web
-    name: budgetwow-api
+    name: budget-wow-smart-ai
     runtime: node
     rootDir: backend
     buildCommand: npm install --prefix ../database && npm install
     startCommand: npm start
     healthCheckPath: /api/health
+    autoDeploy: true
     envVars:
       - key: NODE_ENV
         value: production

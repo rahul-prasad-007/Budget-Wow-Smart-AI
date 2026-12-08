@@ -21,11 +21,16 @@ const request = async (endpoint, options = {}) => {
     headers.Authorization = `Bearer ${token}`;
   }
 
+  const controller = new AbortController();
+  const timeoutMs = options.timeoutMs ?? (import.meta.env.PROD ? 90000 : 30000);
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
   let response;
   try {
     response = await fetch(`${API_BASE}${endpoint}`, {
       ...options,
       headers,
+      signal: controller.signal,
     });
   } catch {
     const error = new Error(
@@ -33,6 +38,8 @@ const request = async (endpoint, options = {}) => {
     );
     error.status = 0;
     throw error;
+  } finally {
+    clearTimeout(timeoutId);
   }
 
   const contentType = response.headers.get("content-type") || "";
