@@ -24,7 +24,6 @@ const ReceiptScannerModal = ({ isOpen, onClose }) => {
 
   const [step, setStep] = useState("upload");
   const [preview, setPreview] = useState(null);
-  const [file, setFile] = useState(null);
   const [extracted, setExtracted] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -32,7 +31,6 @@ const ReceiptScannerModal = ({ isOpen, onClose }) => {
     if (!isOpen) {
       setStep("upload");
       setPreview(null);
-      setFile(null);
       setExtracted(null);
       scanMutation.reset();
     }
@@ -61,7 +59,6 @@ const ReceiptScannerModal = ({ isOpen, onClose }) => {
     }
 
     if (preview) URL.revokeObjectURL(preview);
-    setFile(selectedFile);
     setPreview(URL.createObjectURL(selectedFile));
     setStep("scanning");
 
@@ -113,7 +110,6 @@ const ReceiptScannerModal = ({ isOpen, onClose }) => {
   const handleScanAgain = () => {
     setStep("upload");
     setExtracted(null);
-    setFile(null);
     if (preview) URL.revokeObjectURL(preview);
     setPreview(null);
     scanMutation.reset();

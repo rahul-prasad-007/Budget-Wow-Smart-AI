@@ -7,7 +7,6 @@ import {
   getMonthlyExpenses,
   getYearlyExpenses,
   getUserLimits,
-  checkLimitExceeded,
 } from "../utils/budgetLimits";
 import { formatCurrency } from "../utils/expenses";
 import {

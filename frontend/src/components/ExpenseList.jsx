@@ -88,7 +88,7 @@ const ExpenseList = () => {
     try {
       await deleteExpense(id);
       toast.success("Expense deleted successfully");
-    } catch (error) {
+    } catch {
       toast.error("Failed to delete expense");
     }
   };
@@ -215,7 +215,7 @@ const ExpenseList = () => {
       const fileName = `Expense_Statement_${userName}_${new Date().toISOString().split("T")[0]}.pdf`;
       doc.save(fileName);
       toast.success("PDF downloaded successfully");
-    } catch (error) {
+    } catch {
       toast.error("Failed to generate PDF");
     }
   };

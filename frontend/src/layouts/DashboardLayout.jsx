@@ -108,7 +108,7 @@ const DashboardLayout = ({ children }) => {
       await signOut();
       toast.success("Logged out successfully");
       navigate("/", { replace: true });
-    } catch (error) {
+    } catch {
       toast.error("Failed to logout. Please try again.");
     }
   };
@@ -125,7 +125,7 @@ const DashboardLayout = ({ children }) => {
       setTimeout(() => {
         window.location.href = "/auth?mode=signup";
       }, 800);
-    } catch (error) {
+    } catch {
       toast.error("Failed to sign out. Please try again.", { id: "add-account-toast" });
     }
   };

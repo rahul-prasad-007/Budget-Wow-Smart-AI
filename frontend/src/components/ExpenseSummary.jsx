@@ -9,7 +9,6 @@ import {
 import {
   getCategoryIcon,
   getCategoryLabel,
-  getCategoryTextColor,
 } from "../utils/categories";
 import {
   getDailyExpenses,
