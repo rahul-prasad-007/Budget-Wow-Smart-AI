@@ -9,65 +9,16 @@ import AIInsights from "./pages/AIInsights";
 import AllFeedbacks from "./pages/AllFeedbacks";
 import NotFound from "./pages/NotFound";
 
-/**
- * ProtectedRoute Component
- * 
- * This component protects routes that require authentication.
- * - Shows loading spinner while checking auth status
- * - Redirects to /auth if user is not logged in
- * - Allows access if user is authenticated
- */
 const ProtectedRoute = ({ children }) => {
-  const { currentUser, loading } = useAuth();
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-expense mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading...</p>
-        </div>
-      </div>
-    );
-  }
-
+  const { currentUser } = useAuth();
   return currentUser ? children : <Navigate to="/auth" replace />;
 };
 
-/**
- * PublicRoute Component
- * 
- * This component handles public routes (like login/signup).
- * - Shows loading spinner while checking auth status
- * - Redirects to /dashboard if user is already logged in
- * - Allows access if user is not authenticated
- */
 const PublicRoute = ({ children }) => {
-  const { currentUser, loading } = useAuth();
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-expense mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading...</p>
-        </div>
-      </div>
-    );
-  }
-
+  const { currentUser } = useAuth();
   return currentUser ? <Navigate to="/dashboard" replace /> : children;
 };
 
-/**
- * AppRoutes Component
- * 
- * Defines all application routes:
- * - "/" - Landing page (public)
- * - "/auth" - Login/Signup page (public, redirects if logged in)
- * - "/dashboard" - Main dashboard (protected, requires login)
- * - "*" - 404 Not Found page (catches all unmatched routes)
- */
 const AppRoutes = () => {
   return (
     <Routes>
@@ -106,13 +57,6 @@ const AppRoutes = () => {
   );
 };
 
-/**
- * Main App Component
- * 
- * Wraps the entire application with:
- * - BrowserRouter: Enables client-side routing
- * - AuthProvider: Provides authentication context to all components
- */
 const App = () => {
   return (
     <BrowserRouter>

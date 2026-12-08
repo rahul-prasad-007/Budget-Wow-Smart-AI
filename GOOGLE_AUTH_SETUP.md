@@ -75,9 +75,9 @@ If you already had Google sign-in with Firebase:
 
 ## Production
 
-For deployment, also add your production URLs:
+Add these to the same OAuth client:
 
-- JavaScript origin: `https://your-domain.com`
-- Redirect URI: `https://api.your-domain.com/api/auth/google/callback`
+- **Authorized JavaScript origins:** `https://your-frontend.vercel.app` (or Netlify URL)
+- **Authorized redirect URIs:** `https://budget-wow-smart-ai.onrender.com/api/auth/google/callback`
 
-Update `API_URL` and `CLIENT_URL` in production `.env`.
+Set on Render: `API_URL=https://budget-wow-smart-ai.onrender.com`, `CLIENT_URL=https://your-frontend.vercel.app`, plus Google and MongoDB variables.

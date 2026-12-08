@@ -99,3 +99,16 @@ npm run build
 ```
 
 Build output is written to `frontend/dist`.
+
+## Deploy (GitHub → Render + Vercel/Netlify)
+
+1. Push `main` to GitHub — Render deploys the API from `backend/` (`render.yaml`).
+2. Deploy `frontend/` to Vercel or Netlify; set **`VITE_API_URL`** to your Render API base, e.g. `https://budget-wow-smart-ai.onrender.com/api`.
+3. On **Render**, set environment variables (never commit `.env`):
+   - `MONGODB_URI` — URL-encode special characters in the password (`@` → `%40`, `#` → `%23`, `$` → `%24`).
+   - `JWT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
+   - `CLIENT_URL` — your live frontend URL (no trailing slash)
+   - `API_URL` — your Render service URL (no trailing slash)
+4. In **Google Cloud Console**, add redirect URI: `https://<API_HOST>/api/auth/google/callback`.
+
+Local Google redirect URI: `http://localhost:5000/api/auth/google/callback` (see [GOOGLE_AUTH_SETUP.md](./GOOGLE_AUTH_SETUP.md)).
